@@ -1,0 +1,57 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-family:P,"Noto Color Emoji";color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 28%,#3b2a8a 0%,#0d0a24 64%)}
+#top{position:absolute;top:150px;left:0;right:0;text-align:center;font-size:54px;font-weight:700;color:#fde68a}
+#q{position:absolute;top:250px;left:70px;right:70px;text-align:center;font-size:104px;font-weight:700;line-height:1.25}
+#ops{position:absolute;top:560px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.o{height:190px;border-radius:40px;background:#231d4f;border:5px solid #4c3f9e;display:flex;align-items:center;justify-content:center;gap:26px;font-size:96px;font-weight:700;transition:none}
+.o b{font-size:58px;color:#a5b4fc;font-weight:700}
+#cnt{position:absolute;top:1040px;left:0;right:0;text-align:center;font-size:230px;font-weight:700;color:#fde68a;line-height:1}
+#bar{position:absolute;top:1330px;left:190px;width:700px;height:28px;border-radius:14px;background:#3d3a58;overflow:hidden}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+#ask{position:absolute;top:1400px;left:0;right:0;text-align:center;font-size:60px;font-weight:700}
+#rev{position:absolute;top:1040px;left:0;right:0;text-align:center;font-size:76px;font-weight:700;line-height:1.35;opacity:0}
+#rev small{display:block;font-size:52px;font-weight:500;color:#cbd5e1}
+#cta{position:absolute;top:1470px;left:0;right:0;text-align:center;font-size:50px;font-weight:700;color:#fde68a;opacity:0}
+</style></head><body><div id="bg"></div>
+<div id="top">سؤال واحد · ٥ ثواني ⏱️</div>
+<div id="q">كم قلب عند الأخطبوط؟ 🐙</div>
+<div id="ops">
+ <div class="o" id="o0"><b>أ</b>١</div><div class="o" id="o1"><b>ب</b>٢</div>
+ <div class="o" id="o2"><b>ج</b>٣</div><div class="o" id="o3"><b>د</b>٤</div>
+</div>
+<div id="cnt">٥</div>
+<div id="bar"><div id="fill"></div></div>
+<div id="ask">جاوب بالتعليقات: أ ب ج د 👇</div>
+<div id="rev">الجواب: ج — ٣ قلوب 🤯<small>قلب للجسم وقلبين للخياشيم</small></div>
+<div id="cta">ابحث في المتجر عن «تحدي السرعة»</div>
+<script>
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x));
+const C=2, T0=0.6, T1=5.6, RV=6.0;
+window.renderFrame=t=>{
+  // countdown 5..1 from T0 to T1
+  const p=cl((t-T0)/(T1-T0));
+  $('fill').style.width=(100*(1-p))+'%';
+  const n=Math.max(1,5-Math.floor(p*5));
+  $('cnt').textContent=AR(n);
+  const ph=((t-T0)%1+1)%1; $('cnt').style.transform=`scale(${t<T0?1:1+0.22*(1-cl(ph/0.25))})`;
+  const showCount=t<RV, after=t>=RV && t<9.4;
+  $('cnt').style.opacity=showCount?1:0; $('bar').style.opacity=showCount?1:0;
+  $('ask').style.opacity=t<RV?1:(t>=9.4?1:0);
+  $('rev').style.opacity=after?cl((t-RV)/0.2):0;
+  $('rev').style.transform=`scale(${after?0.7+0.3*(1-Math.pow(1-cl((t-RV)/0.3),3)):1})`;
+  $('cta').style.opacity=t>=7.2&&t<9.4?cl((t-7.2)/0.3):0;
+  for(let i=0;i<4;i++){const o=$('o'+i);
+    if(after&&i===C){o.style.background='#16a34a';o.style.borderColor='#86efac';o.style.transform=`scale(${1+0.06*Math.sin(cl((t-RV)/0.4)*Math.PI)})`;}
+    else if(after){o.style.background='#231d4f';o.style.borderColor='#4c3f9e';o.style.opacity=0.45;o.style.transform='scale(1)';}
+    else {o.style.background='#231d4f';o.style.borderColor='#4c3f9e';o.style.opacity=1;o.style.transform='scale(1)';}
+  }
+  if(t>=9.4){$('fill').style.width='100%';$('cnt').textContent=AR(5);$('cnt').style.opacity=1;$('bar').style.opacity=1;$('cnt').style.transform='scale(1)';}
+};
+</script></body></html>

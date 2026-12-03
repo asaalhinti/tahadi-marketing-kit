@@ -1,0 +1,69 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-family:P,"Noto Color Emoji";color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#3b2a8a 0%,#0d0a24 62%)}
+.l{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.em{font-family:"Noto Color Emoji";font-size:190px;letter-spacing:30px;line-height:1}
+#hook1{top:600px;font-size:100px;font-weight:700;line-height:1.25}
+#hook2{top:930px;font-size:62px;font-weight:500;color:#fde68a}
+#hookE{top:1100px}
+#tag{top:400px;font-size:56px;font-weight:700;color:#fde68a}
+#emo{top:730px}
+#bar{position:absolute;top:1070px;left:190px;width:700px;height:26px;border-radius:13px;background:#3d3a58;opacity:0;overflow:hidden}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444);border-radius:13px}
+#cnt{top:1130px;font-size:200px;font-weight:700;color:#fde68a}
+#ans{top:1150px;font-size:96px;font-weight:700}
+#ans span{display:inline-block;padding:26px 64px;border-radius:40px;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+#hint{top:1350px;font-size:52px;font-weight:500;color:#cbd5e1}
+#end1{top:690px;font-size:104px;font-weight:700;line-height:1.3}
+#end2{top:1050px;font-size:64px;font-weight:500;color:#fde68a}
+#icon{position:absolute;top:1230px;left:430px;width:220px;height:220px;border-radius:50px;opacity:0}
+#end3{top:1490px;font-size:58px;font-weight:700}
+</style></head><body><div id="bg"></div>
+<div class="l" id="hook1">خمّن من الإيموجي 👀</div>
+<div class="l" id="hook2">٣ ثواني بس لكل سؤال</div>
+<div class="l em" id="hookE">🤔⏱️</div>
+<div class="l" id="tag"></div>
+<div class="l em" id="emo"></div>
+<div id="bar"><div id="fill"></div></div>
+<div class="l" id="cnt"></div>
+<div class="l" id="ans"><span></span></div>
+<div class="l" id="hint"></div>
+<div class="l" id="end1">كم جبت من ٣؟</div>
+<div class="l" id="end2">اكتب نتيجتك بالتعليقات 👇</div>
+<img id="icon" src="icon.png">
+<div class="l" id="end3">ابحث في المتجر عن «تحدي السرعة»</div>
+<script>
+const R=[{e:'🐪🏜️🚢',a:'الجمل',h:'«سفينة الصحراء»'},{e:'🍎🌆🗽',a:'نيويورك',h:'«التفاحة الكبيرة»'},{e:'🐝🍯🏠',a:'خلية النحل',h:'بيت العسل'}];
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=id=>document.getElementById(id);
+const cl=(x)=>Math.max(0,Math.min(1,x));
+const ease=x=>1-Math.pow(1-cl(x),3);
+function show(el,t0,t1,t,pop){ // fade/pop in at t0, out at t1
+  const a=cl((t-t0)/0.25)*cl((t1-t)/0.2);el.style.opacity=a;
+  const s=pop?0.6+0.4*ease((t-t0)/0.3):1;el.style.transform=`scale(${s})`;}
+const RS=2.2,RL=4.6;
+window.renderFrame=t=>{
+  $('hook1').style.opacity=cl((RS-t)/0.2);$('hook1').style.transform='scale(1)';show($('hook2'),0.35,RS,t,false);show($('hookE'),0.6,RS,t,true);
+  const k=Math.floor((t-RS)/RL);const lt=t-RS-k*RL;
+  const on=k>=0&&k<3;
+  ['tag','emo','bar','cnt','ans','hint'].forEach(i=>$(i).style.opacity=0);
+  if(on){const r=R[k];
+    $('tag').textContent=`سؤال ${AR(k+1)} من ٣`;$('emo').textContent=r.e;
+    $('ans').firstChild.textContent=r.a;$('hint').textContent=r.h;
+    show($('tag'),0,RL,lt,false);show($('emo'),0.1,RL,lt,true);
+    if(lt<3.3){const p=cl((lt-0.3)/3);$('bar').style.opacity=cl((lt-0.2)/0.2);$('fill').style.width=(100*(1-p))+'%';
+      const c=3-Math.floor(cl((lt-0.3)/3)*3);$('cnt').textContent=AR(Math.max(1,c));show($('cnt'),0.3,3.3,lt,false);
+      $('cnt').style.transform=`scale(${1+0.25*(1-cl(((lt-0.3)%1)/0.25))})`;}
+    else{show($('ans'),3.3,RL,lt,true);show($('hint'),3.5,RL,lt,false);}
+  }
+  const E=RS+3*RL;
+  show($('end1'),E,99,t,true);show($('end2'),E+0.5,99,t,false);
+  $('icon').style.opacity=cl((t-E-0.9)/0.3);$('icon').style.transform=`scale(${0.6+0.4*ease((t-E-0.9)/0.3)})`;
+  show($('end3'),E+1.2,99,t,false);
+};
+window.ready=()=>{};
+</script></body></html>

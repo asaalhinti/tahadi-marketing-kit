@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:P;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-500-normal.woff2);unicode-range:U+0000-00FF}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-family:P;color:#fff}
+#bg{position:absolute;inset:-60px;filter:blur(40px) brightness(.45) saturate(1.3)}
+#bg video{width:100%;height:100%;object-fit:cover}
+#tint{position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,rgba(91,64,220,.55),rgba(13,10,36,.9) 72%)}
+#phone{position:absolute;left:215px;top:310px;width:650px;height:1300px;border-radius:84px;padding:22px;background:linear-gradient(145deg,#2c2a40,#0e0d18);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 3px #3d3a58 inset}
+#screen{width:100%;height:100%;border-radius:64px;overflow:hidden;background:#000;position:relative}
+#screen video{width:100%;height:100%;object-fit:cover}
+#brand{position:absolute;top:110px;left:0;right:0;text-align:center;font-size:52px;font-weight:700;color:#fde68a}
+#cap{position:absolute;left:50px;right:50px;top:1650px;text-align:center;font-size:76px;font-weight:700;line-height:1.25;text-shadow:0 6px 30px rgba(0,0,0,.8)}
+#cap b{color:#fde68a}
+#hook{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:112px;font-weight:700;line-height:1.3;padding:0 40px;white-space:nowrap;text-shadow:0 10px 40px rgba(0,0,0,.7)}
+#hook b{color:#fde68a}
+#badge{position:absolute;top:230px;left:0;right:0;text-align:center}
+#badge span{display:inline-block;padding:16px 40px;border-radius:999px;background:linear-gradient(90deg,#f59e0b,#ef4444);font-size:46px;font-weight:700}
+#end{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#3b2a8a,#0d0a24 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:50px;text-align:center}
+#end img{width:330px;height:330px;border-radius:78px;box-shadow:0 30px 90px rgba(124,92,255,.6)}
+#end .t1{font-size:92px;font-weight:700;line-height:1.25}
+#end .t2{font-size:64px;font-weight:700;color:#fde68a;line-height:1.35}
+#end .t3{font-size:44px;font-weight:500;opacity:.85}
+</style></head><body>
+<div id="bg"><video id="v2" muted playsinline></video></div>
+<div id="tint"></div>
+<div id="brand">⚡ تحدي السرعة</div>
+<div id="badge"><span id="badgeT"></span></div>
+<div id="phone"><div id="screen"><video id="v1" muted playsinline></video></div></div>
+<div id="cap"></div>
+<div id="hook"></div>
+<div id="end"><img src="icon.png"><div class="t1" id="e1"></div><div class="t2">ابحث في المتجر عن<br>«تحدي السرعة»</div><div class="t3">مجانًا · App Store · Google Play</div></div>
+<script>
+const C=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const $=id=>document.getElementById(id);
+const cl=x=>Math.min(Math.max(x,0),1), ease=t=>1-Math.pow(1-cl(t),3);
+$('v1').src=$('v2').src=C.clip; $('e1').innerHTML=C.endLine; $('badgeT').textContent=C.badge||'';
+if(!C.badge)$('badge').style.display='none';
+// Optional layout (all keys optional; without them the page is as before):
+//   hookIn: seconds the hook takes to fade in (0 = on screen from the first frame, which is also the cover)
+//   hookOutBefore:true the hook fades out just before hookEnd instead of just after it
+//   capTop, capSize: caption position / font size in px (e.g. above the phone, clear of TikTok's own text at the bottom)
+//   brand:false hides the top line · phone:{left,top,width,height} in px · videoTop: px the clip is moved up inside the
+//   screen (it is then laid out at full width and cut at the bottom, so a bigger phone can show the upper part of the game)
+if(C.capTop!=null)$('cap').style.top=C.capTop+'px';
+if(C.capSize)$('cap').style.fontSize=C.capSize+'px';
+if(C.brand===false)$('brand').style.display='none';
+if(C.phone)for(const k of ['left','top','width','height'])if(C.phone[k]!=null)$('phone').style[k]=C.phone[k]+'px';
+if(C.videoTop!=null)Object.assign($('v1').style,{position:'absolute',left:'0',top:(-C.videoTop)+'px',width:'100%',height:'auto',objectFit:'fill'});
+const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<0.001)return r();v.onseeked=()=>r();v.currentTime=t;});
+window.ready=()=>Promise.all([$('v1'),$('v2')].map(v=>new Promise(r=>{if(v.readyState>=2)r();else v.onloadeddata=()=>r();})));
+window.renderFrame=async t=>{
+  const H=C.hookEnd, E=C.endStart, ct=Math.min(Math.max(t-H+C.clipStart,0),C.clipDur-0.05);
+  await Promise.all([seek($('v1'),ct),seek($('v2'),ct)]);
+  // hook
+  const hk=$('hook'); hk.innerHTML='<div dir="rtl">'+C.hook+'</div>';
+  // hookIn:0 = the hook is there from the very first frame; hookOutBefore = it has faded out by hookEnd (no overlap with the phone)
+  const hIn=C.hookIn===0?1:ease(t/(C.hookIn||0.25));
+  hk.style.opacity=C.hookOutBefore?(t<H-0.25?hIn:Math.max(0,(H-t)/0.25)):(t<H?hIn:Math.max(0,1-(t-H)/0.25));
+  hk.style.transform=`scale(${1.15-0.15*ease(t/0.35)})`;
+  const ph=$('phone'); const pin=ease((t-H+0.2)/0.5);
+  ph.style.opacity=t<H-0.2?0:pin; ph.style.transform=`translateY(${(1-pin)*220}px) scale(${0.92+0.08*pin})`;
+  $('badge').style.opacity=t>H?ease((t-H-0.3)/0.4):0;
+  // captions
+  let cap='';for(const c of C.caps){if(t>=c[0]&&t<c[1]){cap=c[2];const k=ease((t-c[0])/0.25);$('cap').style.opacity=k;$('cap').style.transform=`translateY(${(1-k)*30}px)`;}}
+  $('cap').innerHTML=cap; if(!cap)$('cap').style.opacity=0;
+  // end card
+  const e=$('end'); e.style.opacity=t>=E?ease((t-E)/0.35):0;
+  e.querySelector('img').style.transform=`scale(${0.6+0.4*ease((t-E-0.1)/0.5)}) rotate(${(1-ease((t-E-0.1)/0.5))*-12}deg)`;
+};
+</script></body></html>
