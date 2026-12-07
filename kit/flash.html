@@ -1,0 +1,77 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:P;font-weight:700;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2)}
+@font-face{font-family:P;font-weight:500;src:url(node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-family:P,"Noto Color Emoji";color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,#3b2a8a 0%,#0d0a24 64%)}
+#focus{position:absolute;top:640px;left:0;right:0;text-align:center;font-size:190px;font-weight:700;color:#fde68a;line-height:1.2}
+#focus small{display:block;font-size:58px;color:#e0e7ff;font-weight:500}
+#pic{position:absolute;left:90px;top:330px;width:900px;height:900px;border-radius:56px;background:#f8fafc;border:10px solid #fde68a;overflow:hidden;transform-origin:50% 50%}
+#pic span{position:absolute;font-size:120px;line-height:1;transform:translate(-50%,-50%)}
+#tag{position:absolute;top:200px;left:0;right:0;text-align:center;font-size:62px;font-weight:700;color:#fde68a}
+#pbar{position:absolute;top:1290px;left:190px;width:700px;height:28px;border-radius:14px;background:#3d3a58;overflow:hidden}
+#pfill{height:100%;width:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+#q{position:absolute;top:250px;left:70px;right:70px;text-align:center;font-size:100px;font-weight:700;line-height:1.25}
+#ops{position:absolute;top:560px;left:90px;right:90px;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.o{height:190px;border-radius:40px;background:#231d4f;border:5px solid #4c3f9e;display:flex;align-items:center;justify-content:center;gap:26px;font-size:96px;font-weight:700}
+.o b{font-size:58px;color:#a5b4fc}
+#cnt{position:absolute;top:1040px;left:0;right:0;text-align:center;font-size:230px;font-weight:700;color:#fde68a;line-height:1}
+#bar{position:absolute;top:1330px;left:190px;width:700px;height:28px;border-radius:14px;background:#3d3a58;overflow:hidden}
+#fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+#ask{position:absolute;top:1400px;left:0;right:0;text-align:center;font-size:60px;font-weight:700}
+#rev{position:absolute;top:1520px;left:0;right:0;text-align:center;font-size:72px;font-weight:700}
+</style></head><body><div id="bg"></div>
+<div id="focus">ركّز! 👀<small>عندك ثانيتين بس</small></div>
+<div id="tag">احفظ الصورة… بتختفي!</div>
+<div id="pic"></div>
+<div id="pbar"><div id="pfill"></div></div>
+<div id="q"></div>
+<div id="ops"><div class="o" id="o0"></div><div class="o" id="o1"></div><div class="o" id="o2"></div><div class="o" id="o3"></div></div>
+<div id="cnt">٣</div><div id="bar"><div id="fill"></div></div>
+<div id="ask">جاوب بالتعليقات: أ ب ج د 👇</div>
+<div id="rev"></div>
+<script>
+// ===== عدّل هذا فقط لكل فيديو =====
+const CFG={
+  // الأشياء في الصورة: [إيموجي, x%, y%] — الصورة 900×900
+  items:[["🍎",18,20],["🍌",50,14],["🍎",80,24],["🍇",30,46],["🍎",64,44],["🍌",86,58],["🍇",14,74],["🍎",46,72],["🍌",74,86],["🍇",54,88],["🍎",24,90]],
+  q:"كم تفاحة كانت في الصورة؟ 🍎",
+  opts:["٣","٤","٥","٦"], C:2,           // C = رقم الخيار الصحيح (0..3)
+  rev:"الجواب: ج — ٥ تفاحات 🍎"
+};
+// ===== التوقيت (ثواني) =====
+const F0=0, F1=0.9, P1=3.2, T0=3.4, RV=6.0, END=6.8;
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $=id=>document.getElementById(id), cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-cl(x),3);
+$('pic').innerHTML=CFG.items.map(([e,x,y])=>`<span style="left:${x}%;top:${y}%">${e}</span>`).join('');
+$('q').textContent=CFG.q; $('rev').textContent=CFG.rev;
+'أبجد'.split('').forEach((L,i)=>$('o'+i).innerHTML=`<b>${L}</b>${CFG.opts[i]}`);
+const vis=(id,on)=>$(id).style.opacity=on?1:0;
+window.renderFrame=t=>{
+  // 1) ركّز
+  const fOn=t<F1; vis('focus',fOn);
+  $('focus').style.transform=`scale(${0.6+0.4*eo(t/0.25)+0.05*Math.sin(t*14)})`;
+  // 2) الصورة الخاطفة
+  const pOn=t>=F1&&t<P1, revOn=t>=RV;
+  vis('tag',pOn); vis('pbar',pOn);
+  $('pfill').style.width=(100*(1-cl((t-F1)/(P1-F1))))+'%';
+  const pic=$('pic');
+  if(pOn){pic.style.opacity=1;pic.style.top='330px';pic.style.transform=`scale(${0.85+0.15*eo((t-F1)/0.2)})`;}
+  else if(t>=P1&&t<T0){const k=cl((t-P1)/(T0-P1));pic.style.opacity=1-k;pic.style.transform=`scale(${1-0.3*k})`;}
+  else if(revOn){pic.style.opacity=1;pic.style.top='1000px';pic.style.transform=`scale(${0.5*eo((t-RV)/0.25)})`;pic.style.transformOrigin='50% 0';}
+  else pic.style.opacity=0;
+  // 3) السؤال + عداد ٣
+  const qOn=t>=T0; vis('q',qOn); vis('ops',qOn);
+  const cOn=t>=T0&&t<RV; vis('cnt',cOn); vis('bar',cOn); vis('ask',cOn);
+  const p=cl((t-T0)/(RV-T0)); $('fill').style.width=(100*(1-p))+'%';
+  $('cnt').textContent=AR(Math.max(1,3-Math.floor(p*3)));
+  const ph=((t-T0)%((RV-T0)/3))/((RV-T0)/3); $('cnt').style.transform=`scale(${1+0.22*(1-cl(ph/0.25))})`;
+  $('ops').style.transform=`translateY(${qOn?40*(1-eo((t-T0)/0.25)):0}px)`;
+  // 4) الكشف
+  vis('rev',revOn);
+  for(let i=0;i<4;i++){const o=$('o'+i);
+    if(revOn&&i===CFG.C){o.style.background='#16a34a';o.style.borderColor='#86efac';o.style.opacity=1;o.style.transform=`scale(${1+0.06*Math.sin(cl((t-RV)/0.4)*Math.PI)})`;}
+    else if(revOn){o.style.background='#231d4f';o.style.borderColor='#4c3f9e';o.style.opacity=0.45;o.style.transform='scale(1)';}
+    else{o.style.background='#231d4f';o.style.borderColor='#4c3f9e';o.style.opacity=1;o.style.transform='scale(1)';}}
+};
+</script></body></html>
