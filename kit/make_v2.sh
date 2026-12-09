@@ -1,12 +1,12 @@
 #!/bin/bash
-# صيغة v2 (قرار المالك ٦ ديسمبر): سؤال oneq من الإطار الأول (0–6.8ث) + 2.6ث لعب حقيقي من raw/ مع بطاقة اللعبة (الاسم + الأيقونة + «عجبك؟ العبها ضد ربعك») — وضع الطوارئ ٩ ديسمبر.
+# صيغة v2 (قرار المالك ٦ ديسمبر): سؤال oneq من الإطار الأول (0–6.8ث) + 2.6ث لعب حقيقي من raw/ داخل بطاقة اللعبة الكاملة (خلفية ثابتة + لقطة اللعب مصغّرة في الوسط + الاسم والأيقونة) — وضع الطوارئ ٩ ديسمبر.
 # الاستخدام (من مجلد kit بعد تعديل oneq.html أو flash.html مع TPL=flash.html):  bash make_v2.sh <out.mp4> [gameplay.mp4] [start_sec] [voice.mp3]
 set -e
 OUT=$1; GP=${2:-../raw/A-full-game.mp4}; SS=${3:-8.6}; VO=$4; A=audio
 rm -rf /tmp/v2f && node render_oneq.mjs /tmp/v2f 6.8 >/dev/null
 node render_overlay.mjs gp_overlay.html /tmp/v2_ov.png
 ffmpeg -v error -y -framerate 30 -i /tmp/v2f/f%04d.jpg -c:v libx264 -crf 18 -pix_fmt yuv420p /tmp/v2_q.mp4
-ffmpeg -v error -y -ss $SS -t ${GPT:-2.6} -i "$GP" -i /tmp/v2_ov.png -filter_complex "[0]scale=1350:-2,crop=1080:1920:135:200,fps=30,setsar=1[g];[g][1]overlay=0:0,format=yuv420p" -an -c:v libx264 -crf 18 /tmp/v2_g.mp4
+ffmpeg -v error -y -ss $SS -t ${GPT:-2.6} -i "$GP" -loop 1 -t ${GPT:-2.6} -i /tmp/v2_ov.png -filter_complex "[0]scale=378:820,fps=30,setsar=1[g];[1]scale=1080:1920,fps=30,setsar=1[b];[b][g]overlay=351:440:shortest=1,format=yuv420p" -an -c:v libx264 -crf 18 /tmp/v2_g.mp4
 ffmpeg -v error -y -i /tmp/v2_q.mp4 -i /tmp/v2_g.mp4 -filter_complex "[0][1]concat=n=2:v=1:a=0" -c:v libx264 -crf 18 -pix_fmt yuv420p /tmp/v2_v.mp4
 # الصوت: موسيقى + تك (TICK_AT، افتراضي 1..5) + دنق عند الكشف 6.0 + ووش عند اللعب 6.8 (+ صوت بشري اختياري من 0.2ث)
 # قالب «ركّز»: TPL=flash.html TICK_AT="0.9 3.4 4.27 5.13" bash make_v2.sh ...
