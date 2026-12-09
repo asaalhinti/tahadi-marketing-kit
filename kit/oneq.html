@@ -17,8 +17,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-fam
 #rev{position:absolute;top:1040px;left:0;right:0;text-align:center;font-size:76px;font-weight:700;line-height:1.35;opacity:0}
 #rev small{display:block;font-size:52px;font-weight:500;color:#cbd5e1}
 #cta{position:absolute;top:1470px;left:0;right:0;text-align:center;font-size:50px;font-weight:700;color:#fde68a;opacity:0}
+#brand{position:absolute;top:44px;right:44px;display:flex;align-items:center;gap:18px;font-size:58px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);padding:12px 30px 12px 16px;border-radius:60px;z-index:9}
+#brand img{width:90px;height:90px;border-radius:18px}
+#why{position:absolute;top:1490px;left:40px;right:40px;text-align:center;font-size:50px;font-weight:700;color:#fde68a;opacity:0}
 </style></head><body><div id="bg"></div>
-<div id="top">سؤال واحد · ٥ ثواني ⏱️</div>
+<div id="brand"><img src="icon.png">تحدي السرعة ⚡</div>
+<div id="why">الليلة ٩م نفس التحدي ضد لاعبين حقيقيين 🔥</div>
+
+<div id="top">سؤال اليوم · ٥ ثواني ⏱️</div>
 <div id="q">كم قلب عند الأخطبوط؟ 🐙</div>
 <div id="ops">
  <div class="o" id="o0"><b>أ</b>١</div><div class="o" id="o1"><b>ب</b>٢</div>
@@ -35,6 +41,7 @@ const $=id=>document.getElementById(id);
 const cl=x=>Math.max(0,Math.min(1,x));
 const C=2, T0=0.6, T1=5.6, RV=6.0;
 window.renderFrame=t=>{
+  document.getElementById('why').style.opacity=(t>=3.0&&t<RV)?1:0;
   // countdown 5..1 from T0 to T1
   const p=cl((t-T0)/(T1-T0));
   $('fill').style.width=(100*(1-p))+'%';

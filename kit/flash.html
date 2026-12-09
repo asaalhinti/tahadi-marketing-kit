@@ -20,7 +20,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0d0a24;font-fam
 #fill{height:100%;width:100%;background:linear-gradient(90deg,#f59e0b,#ef4444)}
 #ask{position:absolute;top:1400px;left:0;right:0;text-align:center;font-size:60px;font-weight:700}
 #rev{position:absolute;top:1520px;left:0;right:0;text-align:center;font-size:72px;font-weight:700}
+#brand{position:absolute;top:44px;right:44px;display:flex;align-items:center;gap:18px;font-size:58px;font-weight:700;color:#fff;background:rgba(0,0,0,.4);padding:12px 30px 12px 16px;border-radius:60px;z-index:9}
+#brand img{width:90px;height:90px;border-radius:18px}
+#why{position:absolute;top:1490px;left:40px;right:40px;text-align:center;font-size:50px;font-weight:700;color:#fde68a;opacity:0}
 </style></head><body><div id="bg"></div>
+<div id="brand"><img src="icon.png">تحدي السرعة ⚡</div>
+<div id="why">الليلة ٩م نفس التحدي ضد لاعبين حقيقيين 🔥</div>
+
 <div id="focus">ركّز! 👀<small>عندك ثانيتين بس</small></div>
 <div id="tag">احفظ الصورة… بتختفي!</div>
 <div id="pic"></div>
@@ -48,6 +54,7 @@ $('q').textContent=CFG.q; $('rev').textContent=CFG.rev;
 'أبجد'.split('').forEach((L,i)=>$('o'+i).innerHTML=`<b>${L}</b>${CFG.opts[i]}`);
 const vis=(id,on)=>$(id).style.opacity=on?1:0;
 window.renderFrame=t=>{
+  document.getElementById('why').style.opacity=(t>=T0&&t<RV)?1:0;
   // 1) ركّز
   const fOn=t<F1; vis('focus',fOn);
   $('focus').style.transform=`scale(${0.6+0.4*eo(t/0.25)+0.05*Math.sin(t*14)})`;
